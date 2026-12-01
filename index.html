@@ -57,7 +57,7 @@
           비공개 IP 라인업
           <span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-900 text-white rounded-full">PRIVATE</span>
         </a>
-        <a href="#calculator" class="hover:text-blue-600 transition">견적 시뮬레이터</a>
+        <a href="#calculator" class="hover:text-blue-600 transition">15등급 견적 계산기</a>
         <a href="#process" class="hover:text-blue-600 transition">계약·심의 프로세스</a>
       </nav>
 
@@ -81,7 +81,7 @@
       <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs mb-6">
         <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
         <span class="text-xs font-semibold text-slate-700">뷰티·게임·커머스 특화 비공개 초상권 라이선싱</span>
-        <span class="text-xs font-bold text-slate-400 border-l border-slate-200 pl-2">B2B VERIFIED ONLY</span>
+        <span class="text-xs font-bold text-slate-400 border-l border-slate-200 pl-2">15-TIER PRICING</span>
       </div>
 
       <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-slate-900 tracking-tight leading-[1.18] max-w-4xl mx-auto">
@@ -91,7 +91,7 @@
 
       <p class="mt-6 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
         자사몰 상세페이지, 퍼포먼스 숏폼, H&amp;B 매장 POP, 게임 콜라보까지.<br class="hidden sm:inline" />
-        권리자 보호를 위해 <strong class="font-semibold text-slate-800">기업 담당자 인증 후 비공개 IP 라인업과 표준 단가표</strong>를 제공합니다.
+        권리자 보호를 위해 <strong class="font-semibold text-slate-800">기업 담당자 인증 후 비공개 IP 라인업과 15등급 표준 단가표</strong>를 제공합니다.
       </p>
 
       <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5">
@@ -101,7 +101,7 @@
         </a>
         <a href="#calculator" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm sm:text-base shadow-xs transition flex items-center justify-center gap-2">
           <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-          매체별 라이선스 견적 계산
+          15등급 정밀 견적 계산하기
         </a>
       </div>
 
@@ -229,16 +229,16 @@
     </div>
   </section>
 
-  <!-- Interactive License Quote Calculator -->
+  <!-- Interactive 15-Tier License Quote Calculator -->
   <section id="calculator" class="py-20 bg-slate-50/80 border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto">
-        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Instant Pricing Engine</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">15-Tier Pricing Engine</span>
         <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          실시간 초상권 라이선스 견적 시뮬레이터
+          15등급 세분화 초상권 라이선스 견적 계산기
         </h2>
         <p class="mt-2.5 text-sm sm:text-base text-slate-600">
-          크리에이터 규모와 활용 매체, 계약 기간을 선택하시면 표준 라이선스 비용을 즉시 산출합니다.
+          마이크로·라이징(5단계), 미드·메가(5단계), 톱 셀럽(5단계)과 매체·기간·독점 조건을 조합해 정밀 견적을 확인하세요.
         </p>
       </div>
 
@@ -246,79 +246,71 @@
         <!-- Left Controls -->
         <div class="lg:col-span-7 p-6 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-slate-200">
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">1. 권리자(인플루언서·셀럽) 규모 선택</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="tierSelector">
-              <button type="button" onclick="selectTier(250, '마이크로·라이징 IP (5만~30만)', this)" class="tier-opt p-3 rounded-xl border-2 border-blue-600 bg-blue-50/40 text-left transition">
-                <div class="text-xs font-bold text-blue-700">Rising IP</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-0.5">5만 ~ 30만</div>
-                <div class="text-[11px] text-slate-500 mt-1">기본 250만원~</div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">1. 대분류 선택</label>
+            <div class="grid grid-cols-3 gap-2" id="groupTabs">
+              <button type="button" onclick="setTierGroup('RISING', this)" data-group="RISING" class="grp-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50/60 text-blue-700 transition">
+                마이크로·라이징 (5단계)
               </button>
-              <button type="button" onclick="selectTier(750, '미드·메가 크리에이터 (30만~150만)', this)" class="tier-opt p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-left transition">
-                <div class="text-xs font-bold text-slate-500">Mega IP</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-0.5">30만 ~ 150만</div>
-                <div class="text-[11px] text-slate-500 mt-1">기본 750만원~</div>
+              <button type="button" onclick="setTierGroup('MEGA', this)" data-group="MEGA" class="grp-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                미드·메가 (5단계)
               </button>
-              <button type="button" onclick="selectTier(2200, '톱 셀럽·배우 (대중 인지도 최상)', this)" class="tier-opt p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-left transition">
-                <div class="text-xs font-bold text-slate-500">Top Celebrity</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-0.5">배우·방송인</div>
-                <div class="text-[11px] text-slate-500 mt-1">기본 2,200만원~</div>
+              <button type="button" onclick="setTierGroup('CELEB', this)" data-group="CELEB" class="grp-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition">
+                톱 셀럽·배우 (5단계)
               </button>
             </div>
+
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mt-4 mb-2">2. 세부 등급 선택 (6개월 기본 단가 기준)</label>
+            <select id="subTierSelect" onchange="calculateQuote()" class="w-full p-3 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+              <!-- Populated by JS -->
+            </select>
+            <p id="subTierSpec" class="mt-1.5 text-xs text-slate-500"></p>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">2. 활용 매체 범위 (복수 선택 가능)</label>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">3. 활용 매체 추가 가산 (온라인 퍼포먼스·상세페이지 기본 포함)</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/60">
                 <div class="flex items-center gap-2.5">
-                  <input type="checkbox" checked value="1.0" data-name="퍼포먼스·숏폼 광고(메타/틱톡)" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
-                  <span class="text-sm font-semibold text-slate-800">퍼포먼스·숏폼 광고</span>
+                  <input type="checkbox" checked disabled class="w-4 h-4 text-blue-600 rounded border-slate-300" />
+                  <span class="text-sm font-semibold text-slate-800">온라인·상세페이지 기본</span>
                 </div>
-                <span class="text-xs font-bold text-blue-600">기본 포함</span>
+                <span class="text-xs font-bold text-blue-600">기준가 (1.0x)</span>
               </label>
 
               <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
                 <div class="flex items-center gap-2.5">
-                  <input type="checkbox" value="0.25" data-name="자사몰 상세페이지·웹배너" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
-                  <span class="text-sm font-semibold text-slate-800">자사몰·상세페이지</span>
+                  <input type="checkbox" value="0.40" data-name="매장 POP·옥외광고(+40%)" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
+                  <span class="text-sm font-semibold text-slate-800">H&amp;B 매장 POP·옥외</span>
                 </div>
-                <span class="text-xs font-semibold text-slate-500">+25%</span>
+                <span class="text-xs font-bold text-slate-600">+40%</span>
               </label>
 
               <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
                 <div class="flex items-center gap-2.5">
-                  <input type="checkbox" value="0.45" data-name="H&B 매장 POP·오프라인 옥외" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
-                  <span class="text-sm font-semibold text-slate-800">매장 POP·옥외광고</span>
+                  <input type="checkbox" value="0.65" data-name="패키지·게임 굿즈(+65%)" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
+                  <span class="text-sm font-semibold text-slate-800">패키지·게임 콜라보/굿즈</span>
                 </div>
-                <span class="text-xs font-semibold text-slate-500">+45%</span>
-              </label>
-
-              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
-                <div class="flex items-center gap-2.5">
-                  <input type="checkbox" value="0.60" data-name="제품 패키지·게임 콜라보/굿즈" onchange="calculateQuote()" class="media-chk w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500" />
-                  <span class="text-sm font-semibold text-slate-800">패키지·게임 굿즈</span>
-                </div>
-                <span class="text-xs font-semibold text-slate-500">+60%</span>
+                <span class="text-xs font-bold text-slate-600">+65%</span>
               </label>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">3. 라이선스 계약 기간</label>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">4. 계약 기간</label>
               <select id="durationSelect" onchange="calculateQuote()" class="w-full p-3 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
-                <option value="0.6">3개월 (신제품 런칭 테스트)</option>
-                <option value="1.0" selected>6개월 (표준 계약)</option>
-                <option value="1.75">12개월 (연간 계약 · 할인 적용)</option>
+                <option value="0.65">3개월 (단기 테스트 · 0.65x)</option>
+                <option value="1.0" selected>6개월 (표준 계약 · 1.0x)</option>
+                <option value="1.75">12개월 (연간 계약 · 1.75x 할인)</option>
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">4. 동종 품목 독점 조건</label>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">5. 독점 조건</label>
               <select id="exclusivitySelect" onchange="calculateQuote()" class="w-full p-3 text-sm font-semibold text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
-                <option value="1.0" selected>비독점 (표준 라이선스)</option>
-                <option value="1.25">세부 품목 독점 (예: 수분크림 한정 +25%)</option>
-                <option value="1.5">업종 전체 독점 (+50%)</option>
+                <option value="1.0" selected>비독점 (표준 · +0%)</option>
+                <option value="1.25">세부 품목 독점 (+25%)</option>
+                <option value="1.65">업종 전체 독점 (+65%)</option>
               </select>
             </div>
           </div>
@@ -335,18 +327,18 @@
             <div class="mt-6">
               <div class="text-xs text-slate-400">예상 총 라이선스 비용</div>
               <div class="mt-1 flex items-baseline gap-1.5">
-                <span id="totalPriceDisplay" class="text-4xl font-extrabold tracking-tight text-white">250</span>
+                <span id="totalPriceDisplay" class="text-4xl font-extrabold tracking-tight text-white">135</span>
                 <span class="text-lg font-bold text-slate-300">만원</span>
               </div>
               <div class="mt-1.5 text-xs text-slate-400">
-                월 환산 약 <span id="monthlyPriceDisplay" class="text-blue-300 font-bold">42만원</span> 수준 (신규 촬영비 0원)
+                월 환산 약 <span id="monthlyPriceDisplay" class="text-blue-300 font-bold">23만원</span> 수준 (기존 소스 활용 시 촬영비 0원)
               </div>
             </div>
 
             <div class="mt-7 pt-6 border-t border-slate-800 space-y-2.5 text-xs">
-              <div class="flex justify-between">
-                <span class="text-slate-400">선택 규모</span>
-                <span id="summaryTier" class="font-semibold text-slate-200">마이크로·라이징 IP (5만~30만)</span>
+              <div class="flex justify-between items-start gap-3">
+                <span class="text-slate-400 shrink-0">선택 등급</span>
+                <span id="summaryTier" class="font-semibold text-slate-200 text-right">-</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-400">계약 기간</span>
@@ -358,18 +350,18 @@
               </div>
               <div class="flex justify-between items-start gap-4">
                 <span class="text-slate-400 shrink-0">적용 매체</span>
-                <span id="summaryMedia" class="font-semibold text-blue-300 text-right">퍼포먼스·숏폼 광고(메타/틱톡)</span>
+                <span id="summaryMedia" class="font-semibold text-blue-300 text-right">온라인·상세페이지 기본</span>
               </div>
             </div>
           </div>
 
           <div class="mt-8">
             <button onclick="openInquiryWithQuote()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
-              <span>이 예산으로 추천 IP 리스트 받기</span>
+              <span>이 견적 조건으로 가계약·후보군 문의</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
             </button>
             <p class="mt-2.5 text-[11px] text-slate-400 text-center">
-              * 입력하신 예산과 매체 조건에 부합하는 비공개 후보군을 24시간 내 제안드립니다.
+              * 표준 가이드가이며, 실제 계약 시 매체·기간·2차 가공 범위를 계약서에 확정 기재합니다.
             </p>
           </div>
         </div>
@@ -426,7 +418,7 @@
       <div class="flex flex-wrap gap-6 text-xs font-medium">
         <a href="#features" class="hover:text-white transition">비공개 보안 원칙</a>
         <a href="#catalog" class="hover:text-white transition">비공개 IP 라인업</a>
-        <a href="#calculator" class="hover:text-white transition">견적 시뮬레이터</a>
+        <a href="#calculator" class="hover:text-white transition">15등급 견적 계산기</a>
         <button onclick="openModal('creatorModal')" class="hover:text-white transition">권리자(유튜버·셀럽) 등록</button>
       </div>
     </div>
@@ -465,7 +457,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">열람 희망 코드네임 / 제품군·예산 조건</label>
-          <textarea id="inquiryDetails" name="요청_상세내용" rows="3" placeholder="열람을 원하시는 IP 코드명이나 브랜드 제품군(예: 스킨케어 세럼)을 적어주세요." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+          <textarea id="inquiryDetails" name="요청_상세내용" rows="4" placeholder="열람을 원하시는 IP 코드명이나 브랜드 제품군(예: 스킨케어 세럼)을 적어주세요." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
           비공개 프로필 덱 및 단가표 요청하기
@@ -528,7 +520,7 @@
         safetyScore: '99.4',
         archiveCount: '고화질 화보·숏폼 85컷 보유',
         scopes: ['자사몰 상세페이지', '퍼포먼스 숏폼', '올리브영 POP'],
-        tierLabel: 'Rising IP (5만~30만)',
+        tierLabel: 'Rising Lv.5 (준메가형)',
         summary: '성분 분석 및 민감성 스킨케어 리뷰로 구독자 신뢰도가 매우 높으며, 맑고 깨끗한 피부 클로즈업 화보 아카이브를 보유하고 있습니다.'
       },
       {
@@ -541,7 +533,7 @@
         safetyScore: '98.9',
         archiveCount: '립·베이스 화보 110컷 보유',
         scopes: ['퍼포먼스 숏폼', '상세페이지', '매장 매대 POP'],
-        tierLabel: 'Mega IP (30만~150만)',
+        tierLabel: 'Mega Lv.2 (스탠다드)',
         summary: '트렌디한 비주얼과 높은 전환율로 인디 색조 브랜드 완판 레퍼런스를 다수 보유한 메가 뷰티 크리에이터입니다.'
       },
       {
@@ -554,7 +546,7 @@
         safetyScore: '98.6',
         archiveCount: '스튜디오 프로필·리액션 60컷',
         scopes: ['런칭 퍼포먼스 광고', '게임 굿즈·패키지', '사전예약 배너'],
-        tierLabel: 'Mega IP (30만~150만)',
+        tierLabel: 'Mega Lv.1 (엔트리)',
         summary: '신작 게임 사전예약 및 앱 설치 캠페인에서 높은 클릭률(CTR)을 기록하는 게이밍 전문 크리에이터입니다.'
       },
       {
@@ -567,7 +559,7 @@
         safetyScore: '99.2',
         archiveCount: '룩북·홈트레이닝 95컷 보유',
         scopes: ['자사몰 상세페이지', '메타·틱톡 광고', '패키지 인쇄'],
-        tierLabel: 'Rising IP (5만~30만)',
+        tierLabel: 'Rising Lv.4 (코어형)',
         summary: '건강하고 세련된 분위기로 다이어트 건기식, 애슬레저 의류, 홈리빙 브랜드의 상세페이지 모델 수요가 높은 IP입니다.'
       },
       {
@@ -580,7 +572,7 @@
         safetyScore: '99.5',
         archiveCount: '데스크셋업·제품 연출 70컷',
         scopes: ['퍼포먼스 배너', '상세페이지', '오프라인 매장'],
-        tierLabel: 'Mega IP (30만~150만)',
+        tierLabel: 'Mega Lv.2 (스탠다드)',
         summary: '논리적이고 신뢰감 있는 이미지로 게이밍 기어, 소형 가전, IT 소프트웨어 B2C 광고 효율이 검증된 크리에이터입니다.'
       },
       {
@@ -593,14 +585,37 @@
         safetyScore: '99.8',
         archiveCount: '공식 스튜디오 화보 140컷',
         scopes: ['기업 브랜드 캠페인', '옥외·지면 광고', '패키지·전속'],
-        tierLabel: 'Top Celebrity (배우·방송인)',
+        tierLabel: 'Celeb Lv.3 (중견·주연급)',
         summary: '단정하고 신뢰도 높은 이미지로 금융·핀테크, 프리미엄 건강기능식품, 기업 브랜드 광고에 최적화된 정식 소속사 인증 IP입니다.'
       }
     ];
 
+    const tierCatalog = {
+      RISING: [
+        { id: 'R1', name: 'Rising Lv.1 (시드형 · 5~8만)', price: 135, spec: '최근 30일 평균 0.5~1.5만 조회 · 자사몰 상세페이지/소액 광고 테스트' },
+        { id: 'R2', name: 'Rising Lv.2 (성장형 · 8~12만)', price: 175, spec: '최근 30일 평균 1.5~3만 조회 · 스킨케어/색조 루틴 숏폼 2차 활용' },
+        { id: 'R3', name: 'Rising Lv.3 (전환특화 · 12~18만)', price: 225, spec: '최근 30일 평균 3~5만 조회 · 공구·리뷰 전환 검증 채널' },
+        { id: 'R4', name: 'Rising Lv.4 (코어형 · 18~24만)', price: 285, spec: '최근 30일 평균 5~8만 조회 · 카테고리 내 인지도 형성 IP' },
+        { id: 'R5', name: 'Rising Lv.5 (준메가형 · 24~30만)', price: 360, spec: '최근 30일 평균 8~12만 조회 · H&B 매장 POP 및 메인 상세페이지 적합' }
+      ],
+      MEGA: [
+        { id: 'M1', name: 'Mega Lv.1 (엔트리 · 30~50만)', price: 525, spec: '최근 30일 평균 10~15만 조회 · 특정 타겟 장악력 우수' },
+        { id: 'M2', name: 'Mega Lv.2 (스탠다드 · 50~70만)', price: 725, spec: '최근 30일 평균 15~25만 조회 · 화보·숏폼 동시 활용' },
+        { id: 'M3', name: 'Mega Lv.3 (하이엔드 · 70~100만)', price: 975, spec: '최근 30일 평균 25~40만 조회 · 완판 레퍼런스 다수 보유' },
+        { id: 'M4', name: 'Mega Lv.4 (파워IP · 100~130만)', price: 1250, spec: '최근 30일 평균 40~60만 조회 · 백만 유튜버 타이틀 활용 가능' },
+        { id: 'M5', name: 'Mega Lv.5 (최상위 · 130~150만+)', price: 1600, spec: '최근 30일 평균 60만+ 조회 · 높은 팬덤 충성도 및 굿즈 협업' }
+      ],
+      CELEB: [
+        { id: 'C1', name: 'Celeb Lv.1 (라이징 배우)', price: 1850, spec: '웹드라마·신예 주조연급 · 2030 타겟 뷰티·패션' },
+        { id: 'C2', name: 'Celeb Lv.2 (인지도 방송인)', price: 2850, spec: '예능 고정·아나운서·전문가 · 신뢰감/전문성 중심' },
+        { id: 'C3', name: 'Celeb Lv.3 (중견·주연급)', price: 4750, spec: '지상파·OTT 주연급 배우 · 온·오프라인 패키지 동시 집행' },
+        { id: 'C4', name: 'Celeb Lv.4 (대세·트렌드)', price: 8000, spec: '화제성 최상위 배우·아이돌 · 세부 카테고리 독점 협의' },
+        { id: 'C5', name: 'Celeb Lv.5 (톱티어 아이콘)', price: 12000, spec: '전 국민적 인지도 S급 셀럽 · 1억 원 이상 별도 협의 기준가' }
+      ]
+    };
+
     let currentCategory = 'ALL';
-    let selectedBasePrice = 250;
-    let selectedTierName = '마이크로·라이징 IP (5만~30만)';
+    let currentGroup = 'RISING';
 
     function renderCatalog() {
       const grid = document.getElementById('catalogGrid');
@@ -609,10 +624,9 @@
       grid.innerHTML = filtered.map(item => `
         <div class="card-hover bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between">
           <div>
-            <!-- Top Blind Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0 relative overflow-hidden">
+                <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
                   <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                   </svg>
@@ -628,7 +642,6 @@
               </div>
             </div>
 
-            <!-- Blurred Identity Placeholder -->
             <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -637,7 +650,6 @@
               <span class="text-[11px] font-bold text-emerald-600">Safety ${item.safetyScore}점</span>
             </div>
 
-            <!-- Verified Data Metrics -->
             <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs">
               <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-100">
                 <div class="text-[10px] text-slate-400 font-medium">채널 규모</div>
@@ -653,7 +665,6 @@
               ${item.summary}
             </p>
 
-            <!-- Allowed Scopes -->
             <div class="mt-4 flex flex-wrap gap-1.5">
               ${item.scopes.map(s => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${s}</span>`).join('')}
             </div>
@@ -685,56 +696,59 @@
       renderCatalog();
     }
 
-    function openUnlockModal(targetDesc) {
-      document.getElementById('inquiryDetails').value = `[비공개 프로필 열람 요청]\n• 대상: ${targetDesc}\n• 브랜드 제품군/사용 목적: `;
-      openModal('inquiryModal');
-    }
-
-    function selectTier(price, label, el) {
-      selectedBasePrice = price;
-      selectedTierName = label;
-      document.querySelectorAll('.tier-opt').forEach(btn => {
-        btn.className = 'tier-opt p-3 rounded-xl border border-slate-200 hover:border-slate-300 text-left transition';
-        btn.querySelector('div').className = 'text-xs font-bold text-slate-500';
+    function setTierGroup(groupKey, btnEl) {
+      currentGroup = groupKey;
+      document.querySelectorAll('.grp-btn').forEach(btn => {
+        btn.className = 'grp-btn py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition';
       });
-      el.className = 'tier-opt p-3 rounded-xl border-2 border-blue-600 bg-blue-50/40 text-left transition';
-      el.querySelector('div').className = 'text-xs font-bold text-blue-700';
+      btnEl.className = 'grp-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 border-blue-600 bg-blue-50/60 text-blue-700 transition';
+      populateSubTiers();
       calculateQuote();
     }
 
+    function populateSubTiers() {
+      const select = document.getElementById('subTierSelect');
+      const list = tierCatalog[currentGroup];
+      select.innerHTML = list.map((item, idx) =>
+        `<option value="${idx}" ${idx === 0 ? 'selected' : ''}>${item.name} — 기본 ${item.price.toLocaleString()}만원</option>`
+      ).join('');
+    }
+
     function calculateQuote() {
-      const checkboxes = document.querySelectorAll('.media-chk:checked');
-      let mediaMultiplier = 0;
-      const selectedMedias = [];
+      const tierIdx = parseInt(document.getElementById('subTierSelect').value, 10) || 0;
+      const tierObj = tierCatalog[currentGroup][tierIdx];
+      document.getElementById('subTierSpec').innerText = tierObj.spec;
 
-      checkboxes.forEach(chk => {
-        mediaMultiplier += parseFloat(chk.value);
-        selectedMedias.push(chk.dataset.name);
+      let addonRate = 0;
+      const mediaNames = ['온라인·상세페이지 기본'];
+      document.querySelectorAll('.media-chk:checked').forEach(chk => {
+        addonRate += parseFloat(chk.value);
+        mediaNames.push(chk.dataset.name);
       });
-
-      if (mediaMultiplier === 0) {
-        mediaMultiplier = 1.0;
-        selectedMedias.push('퍼포먼스·숏폼 광고(메타/틱톡)');
-      }
 
       const durationSelect = document.getElementById('durationSelect');
       const durationMult = parseFloat(durationSelect.value);
-      const durationText = durationSelect.options[durationSelect.selectedIndex].text.split(' ')[0];
-      const months = durationMult === 0.6 ? 3 : (durationMult === 1.0 ? 6 : 12);
+      const durationLabel = durationSelect.options[durationSelect.selectedIndex].text.split(' (')[0];
+      const months = durationMult === 0.65 ? 3 : (durationMult === 1.0 ? 6 : 12);
 
       const exclSelect = document.getElementById('exclusivitySelect');
       const exclMult = parseFloat(exclSelect.value);
-      const exclText = exclSelect.options[exclSelect.selectedIndex].text.split(' (')[0];
+      const exclLabel = exclSelect.options[exclSelect.selectedIndex].text.split(' (')[0];
 
-      const total = Math.round(selectedBasePrice * mediaMultiplier * durationMult * exclMult);
-      const monthly = Math.round(total / months);
+      const total = Math.round(tierObj.price * (1 + addonRate) * durationMult * exclMult);
+      const monthly = Math.max(1, Math.round(total / months));
 
       document.getElementById('totalPriceDisplay').innerText = total.toLocaleString();
       document.getElementById('monthlyPriceDisplay').innerText = `${monthly.toLocaleString()}만원`;
-      document.getElementById('summaryTier').innerText = selectedTierName;
-      document.getElementById('summaryDuration').innerText = durationText;
-      document.getElementById('summaryExclusivity').innerText = exclText;
-      document.getElementById('summaryMedia').innerText = selectedMedias.join(', ');
+      document.getElementById('summaryTier').innerText = tierObj.name;
+      document.getElementById('summaryDuration').innerText = durationLabel;
+      document.getElementById('summaryExclusivity').innerText = exclLabel;
+      document.getElementById('summaryMedia').innerText = mediaNames.join(', ');
+    }
+
+    function openUnlockModal(targetDesc) {
+      document.getElementById('inquiryDetails').value = `[비공개 프로필 열람 요청]\n• 대상: ${targetDesc}\n• 브랜드 제품군/사용 목적: `;
+      openModal('inquiryModal');
     }
 
     function openInquiryWithQuote() {
@@ -742,13 +756,14 @@
       const duration = document.getElementById('summaryDuration').innerText;
       const excl = document.getElementById('summaryExclusivity').innerText;
       const media = document.getElementById('summaryMedia').innerText;
+      const tier = document.getElementById('summaryTier').innerText;
 
       document.getElementById('inquiryDetails').value =
-        `[예산 기반 비공개 IP 추천 요청]\n` +
-        `• 희망 규모: ${selectedTierName}\n` +
+        `[15등급 견적 기반 후보군 요청]\n` +
+        `• 선택 등급: ${tier}\n` +
         `• 기간/독점: ${duration} / ${excl}\n` +
-        `• 활용 매체: ${media}\n` +
-        `• 시뮬레이션 예산: ${total}만원 (VAT 별도)`;
+        `• 적용 매체: ${media}\n` +
+        `• 산출 견적: ${total}만원 (VAT 별도)`;
       openModal('inquiryModal');
     }
 
@@ -812,6 +827,7 @@
 
     // Initialize
     renderCatalog();
+    populateSubTiers();
     calculateQuote();
   </script>
 </body>
