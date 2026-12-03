@@ -36,7 +36,7 @@
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 
-  <!-- Top Navigation (Simplified) -->
+  <!-- Top Navigation (Simplified with Subscription Menu) -->
   <header class="fixed top-0 left-0 right-0 z-40 glass-nav">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="#" class="flex items-center gap-2.5 group shrink-0">
@@ -50,8 +50,8 @@
         </span>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
-        <a href="#bm-plans" class="hover:text-blue-600 transition whitespace-nowrap">거래·로열티</a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
+        <a href="#bm-plans" class="hover:text-blue-600 transition whitespace-nowrap">구독·로열티</a>
         <a href="#catalog" class="hover:text-blue-600 transition whitespace-nowrap">IP 라인업</a>
         <a href="#calculator" class="hover:text-blue-600 transition whitespace-nowrap">견적 가이드</a>
       </nav>
@@ -93,9 +93,8 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
           비공개 IP 스펙 프리뷰 보기
         </a>
-        <a href="#calculator" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm sm:text-base shadow-xs transition flex items-center justify-center gap-2">
-          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-          15등급 라이선스 견적 가이드
+        <a href="#bm-plans" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-sm sm:text-base shadow-xs transition flex items-center justify-center gap-2">
+          <span>구독 요금제 및 로열티 안내</span>
         </a>
       </div>
 
@@ -181,12 +180,12 @@
   <section id="bm-plans" class="py-20 bg-white border-b border-slate-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="max-w-2xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Royalty &amp; SaaS Plans</span>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Subscription &amp; Royalty Plans</span>
         <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          정액·로열티 선택형 거래 및 구독 이용 안내
+          멤버십 구독 및 로열티 거래 안내
         </h2>
         <p class="mt-3 text-sm sm:text-base text-slate-600">
-          광고 캠페인 형태에 맞춰 기본 정액제와 상품 매출 연동 로열티 옵션을 선택할 수 있으며, 로열티 조건 체결 시 중개 수수료를 5%p 우대 인하합니다.
+          광고 캠페인 형태에 맞춰 기본 정액제와 상품 매출 연동 로열티 옵션을 선택할 수 있으며, 구독 등급 및 로열티 조건에 따라 중개 수수료 우대 혜택을 제공합니다.
         </p>
       </div>
 
@@ -209,30 +208,73 @@
         </div>
       </div>
 
-      <!-- Subscription Plans Summary -->
-      <div class="mt-10 grid grid-cols-1 lg:grid-cols-4 gap-5">
-        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
-          <div class="text-xs font-bold text-slate-400">기업 · FREE</div>
-          <div class="mt-1 text-2xl font-extrabold text-slate-900">0원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
-          <p class="mt-2 text-xs text-slate-600 leading-relaxed">비공개 IP 스펙 탐색 및 기본 견적 가이드 확인 · 성사 시 기본 중개 수수료 적용</p>
+      <!-- Subscription Plans Grid with Direct CTA -->
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Free -->
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-400">기업 · FREE</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-900">0원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600">
+              <li>• 비공개 IP 스펙 탐색</li>
+              <li>• 15등급 견적 가이드 이용</li>
+              <li>• 성사 시 표준 수수료(15% / 로열티 10%)</li>
+            </ul>
+          </div>
+          <a href="#catalog" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs text-center transition">
+            무료로 IP 둘러보기
+          </a>
         </div>
 
-        <div class="p-6 rounded-2xl border border-slate-200 bg-white">
-          <div class="text-xs font-bold text-blue-600">기업 · STARTER</div>
-          <div class="mt-1 text-2xl font-extrabold text-slate-900">99,000원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
-          <p class="mt-2 text-xs text-slate-600 leading-relaxed">상세 열람·제안 월 10건 · 광고 시안 미리보기 월 10회 · 성사 시 우대 수수료(12% / 로열티 8%)</p>
+        <!-- Starter -->
+        <div class="p-6 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold text-blue-600">기업 · STARTER</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-900">99,000원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600">
+              <li>• 상세 단가 열람·제안 월 10건</li>
+              <li>• 광고 화보 시안 미리보기 월 10회</li>
+              <li>• <strong class="text-slate-900">우대 수수료 12%</strong> (로열티 시 8%)</li>
+            </ul>
+          </div>
+          <button onclick="openUnlockModal('[기업 구독 신청] Starter 플랜 (월 99,000원) 이용 문의')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition">
+            Starter 구독 신청
+          </button>
         </div>
 
-        <div class="p-6 rounded-2xl border border-blue-200 bg-blue-50/40">
-          <div class="text-xs font-bold text-indigo-600">기업 · PRO</div>
-          <div class="mt-1 text-2xl font-extrabold text-slate-900">249,000원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
-          <p class="mt-2 text-xs text-slate-600 leading-relaxed">열람·제안 무제한 · 시안 미리보기 월 50회 · SKU 로열티 정산 지원 · 최고 우대 수수료(10% / 로열티 7%)</p>
+        <!-- Pro -->
+        <div class="p-6 rounded-2xl border-2 border-blue-600 bg-blue-50/30 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-indigo-600">기업 · PRO</span>
+              <span class="px-2 py-0.5 text-[10px] font-bold bg-blue-600 text-white rounded-full">추천</span>
+            </div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-900">249,000원 <span class="text-xs font-medium text-slate-500">/ 월</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600">
+              <li>• 상세 열람·제안 발송 <strong class="text-slate-900">무제한</strong></li>
+              <li>• 광고 시안·패키지 목업 월 50회</li>
+              <li>• <strong class="text-blue-700">최고 우대 수수료 10%</strong> (로열티 시 7%)</li>
+            </ul>
+          </div>
+          <button onclick="openUnlockModal('[기업 구독 신청] Pro 플랜 (월 249,000원) 이용 문의')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+            Pro 구독 신청
+          </button>
         </div>
 
-        <div class="p-6 rounded-2xl border border-emerald-200 bg-emerald-50/40">
-          <div class="text-xs font-bold text-emerald-700">권리자 · 단일 구독 정책</div>
-          <div class="mt-1 text-2xl font-extrabold text-slate-900">입점 무료 <span class="text-xs font-medium text-slate-500">(유료 전환 시 단일가)</span></div>
-          <p class="mt-2 text-xs text-slate-600 leading-relaxed">초기 입점비 0원 · 유료 부스팅 전환 시 체급과 무관하게 동일한 단일 구독료(월 19,000~29,000원 수준) 적용</p>
+        <!-- Creator -->
+        <div class="p-6 rounded-2xl border border-emerald-200 bg-emerald-50/40 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold text-emerald-700">권리자 · 단일 구독 정책</div>
+            <div class="mt-1.5 text-2xl font-extrabold text-slate-900">초기 무료 <span class="text-xs font-medium text-slate-500">(유료 전환 시 단일가)</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600">
+              <li>• 런칭 초기 입점·중개 이용료 0원</li>
+              <li>• 유료 부스팅 전환 시 체급 무관 <strong class="text-slate-900">동일 단일 구독료</strong>(월 29,000원) 적용</li>
+              <li>• 상단 추천 노출 및 정산 보호</li>
+            </ul>
+          </div>
+          <button onclick="openModal('creatorModal')" class="mt-6 w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition">
+            권리자 무료 입점 신청
+          </button>
         </div>
       </div>
     </div>
@@ -508,13 +550,13 @@
       <div class="flex items-center justify-between pb-4 border-b border-slate-100">
         <div>
           <span class="text-[11px] font-bold text-blue-600 uppercase">B2B Access Request</span>
-          <h3 class="text-lg font-extrabold text-slate-900">기업 인증 및 비공개 IP 열람 신청</h3>
+          <h3 class="text-lg font-extrabold text-slate-900">기업 인증 및 비공개 IP 열람·구독 신청</h3>
         </div>
         <button onclick="closeModal('inquiryModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">✕</button>
       </div>
 
-      <form id="inquiryForm" action="https://formspree.io/f/xqpqvdaa" method="POST" onsubmit="handleFormSubmit(event, 'inquiryForm', 'inquiryModal', '기업 인증 및 열람 신청이 접수되었습니다. 담당자 확인 및 권리자 승인 절차를 거쳐 이메일로 안내해 드리겠습니다.')" class="mt-4 space-y-3.5">
-        <input type="hidden" name="문의유형" value="[기업] 비공개 IP 프로필 열람 및 라이선스 문의" />
+      <form id="inquiryForm" action="https://formspree.io/f/xqpqvdaa" method="POST" onsubmit="handleFormSubmit(event, 'inquiryForm', 'inquiryModal', '신청이 접수되었습니다. 담당자 확인 후 이메일로 안내해 드리겠습니다.')" class="mt-4 space-y-3.5">
+        <input type="hidden" name="문의유형" value="[기업] 비공개 IP 열람 및 구독·라이선스 문의" />
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">기업 / 브랜드명 *</label>
           <input type="text" name="기업_브랜드명" required placeholder="예: (주)OOO코스메틱 / 마케팅팀" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500" />
@@ -534,14 +576,14 @@
           <input type="email" name="회사_이메일" required placeholder="marketer@brand.co.kr" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">열람 희망 코드네임 / 제품군·조건</label>
-          <textarea id="inquiryDetails" name="요청_상세내용" rows="3" placeholder="열람을 원하시는 IP 코드명이나 브랜드 제품군(예: 스킨케어 세럼)을 적어주세요." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">신청 내용 (구독 플랜 / 희망 IP 코드네임 / 제품군)</label>
+          <textarea id="inquiryDetails" name="요청_상세내용" rows="3" placeholder="원하시는 구독 플랜이나 IP 코드명, 브랜드 제품군을 적어주세요." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-[11px] text-slate-600">
           <label class="flex items-start gap-2 cursor-pointer">
             <input type="checkbox" name="개인정보_수집이용_동의" value="동의함" required class="mt-0.5 w-3.5 h-3.5 text-blue-600 rounded border-slate-300" />
-            <span><strong class="text-slate-800">[필수]</strong> 기업 확인 및 라이선스 중개 상담을 위한 개인정보(기업명, 성함, 연락처, 이메일) 수집·이용에 동의합니다. (목적 달성 후 지체 없이 파기)</span>
+            <span><strong class="text-slate-800">[필수]</strong> 기업 확인 및 라이선스·구독 상담을 위한 개인정보(기업명, 성함, 연락처, 이메일) 수집·이용에 동의합니다. (목적 달성 후 지체 없이 파기)</span>
           </label>
           <label class="flex items-start gap-2 cursor-pointer">
             <input type="checkbox" name="개인정보_제3자제공_동의" value="동의함" required class="mt-0.5 w-3.5 h-3.5 text-blue-600 rounded border-slate-300" />
@@ -550,7 +592,7 @@
         </div>
 
         <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
-          동의하고 비공개 프로필 열람 신청하기
+          동의하고 신청하기
         </button>
       </form>
     </div>
@@ -890,7 +932,7 @@
     }
 
     function openUnlockModal(targetDesc) {
-      document.getElementById('inquiryDetails').value = `[비공개 프로필 열람 요청]\n• 대상: ${targetDesc}\n• 브랜드 제품군/사용 목적: `;
+      document.getElementById('inquiryDetails').value = `[신청/문의 내역]\n• 선택 항목: ${targetDesc}\n• 브랜드 제품군/사용 목적: `;
       openModal('inquiryModal');
     }
 
