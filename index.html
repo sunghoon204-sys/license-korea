@@ -290,7 +290,7 @@
             Confidential IP Spec Preview
           </div>
           <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            업종별 비공개 라이선스 IP 스펙 예시
+            업종별 비공개 라이선스 IP 스펙
           </h2>
           <p class="mt-2 text-sm text-slate-600">
             개인정보 및 초상권 보호를 위해 실명과 얼굴은 비공개 처리되어 있습니다. 조건에 맞는 IP의 <strong class="text-slate-800">[프로필 열람 신청]</strong>을 남겨주시면 권리자 승인 후 안내해 드립니다.
@@ -304,6 +304,28 @@
           <button onclick="setCategory('GAME')" data-cat="GAME" class="cat-btn px-3.5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">게임·엔터·IT</button>
           <button onclick="setCategory('LIFESTYLE')" data-cat="LIFESTYLE" class="cat-btn px-3.5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">패션·라이프스타일</button>
           <button onclick="setCategory('CORPORATE')" data-cat="CORPORATE" class="cat-btn px-3.5 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap">기업·금융·B2B</button>
+        </div>
+      </div>
+
+      <!-- Hidden Admin Toolbar (?edit=1 또는 window.unlockIpEditor()로 표시) -->
+      <div id="ipAdminToolbar" class="hidden mt-6 p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs">
+          <span class="font-extrabold text-blue-400">ADMIN EDITOR</span>
+          <span class="text-slate-300 ml-2">현재 화면에서 인플루언서 IP 카드를 추가·수정·삭제할 수 있습니다.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openIpEditorModal()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+            + IP 카드 추가
+          </button>
+          <button type="button" onclick="clearAllIpItems()" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+            전체 비우기
+          </button>
+          <button type="button" onclick="copyIpJson()" class="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">
+            JSON 복사
+          </button>
+          <button type="button" onclick="lockIpEditor()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+            잠금
+          </button>
         </div>
       </div>
 
@@ -544,6 +566,79 @@
     </div>
   </footer>
 
+  <!-- Hidden IP Card Add/Edit Modal -->
+  <div id="ipEditorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-bold text-blue-600 uppercase">IP Catalog Editor</span>
+          <h3 id="ipEditorTitle" class="text-lg font-extrabold text-slate-900">인플루언서 IP 카드 추가</h3>
+        </div>
+        <button type="button" onclick="closeModal('ipEditorModal')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">✕</button>
+      </div>
+
+      <form id="ipEditorForm" onsubmit="saveIpItem(event)" class="mt-4 space-y-3">
+        <input type="hidden" id="ipEditIndex" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">IP 코드 *</label>
+            <input id="ipCodeInput" type="text" required placeholder="예: IP-BTY-01" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">업종 분류 *</label>
+            <select id="ipCategoryInput" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="BEAUTY">뷰티·코스메틱</option>
+              <option value="GAME">게임·엔터·IT</option>
+              <option value="LIFESTYLE">패션·라이프스타일</option>
+              <option value="CORPORATE">기업·금융·B2B</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">전문 영역 / 타이틀 *</label>
+          <input id="ipSpecialtyInput" type="text" required placeholder="예: 스킨케어 특화 유튜버" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">채널 규모 *</label>
+            <input id="ipFollowersInput" type="text" required placeholder="예: 유튜브 25만" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">핵심 타겟층 *</label>
+            <input id="ipAudienceInput" type="text" required placeholder="예: 2034 여성 80%" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">등급 표기 *</label>
+            <input id="ipTierInput" type="text" required placeholder="예: Rising Lv.4" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">보유 소스 수량 *</label>
+            <input id="ipArchiveInput" type="text" required placeholder="예: 기제작 화보 60컷" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">활용 매체 태그 (쉼표로 구분)</label>
+          <input id="ipScopesInput" type="text" placeholder="예: 자사몰 상세페이지, 퍼포먼스 숏폼" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">소개 요약 *</label>
+          <textarea id="ipSummaryInput" rows="2" required placeholder="라이선싱 가능한 기제작 소스 및 활용 범위를 입력하세요." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+          저장하기
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Corporate Unlock / Inquiry Modal -->
   <div id="inquiryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8">
@@ -667,80 +762,16 @@
   </div>
 
   <script>
-    const blindIpData = [
-      {
-        code: 'IP-BTY-01',
-        category: 'BEAUTY',
-        categoryLabel: '뷰티·코스메틱',
-        specialty: '스킨케어·트러블 케어 특화 유튜버',
-        followers: '유튜브 28만 · 인스타 19만',
-        audience: '2034 여성 84%',
-        archiveCount: '기제작 화보·숏폼 85컷',
-        scopes: ['자사몰 상세페이지', '퍼포먼스 숏폼', '올리브영 POP'],
-        tierLabel: 'Rising Lv.5 (준메가형)',
-        summary: '스킨케어 리뷰 중심 채널로, 기존에 촬영된 고화질 스튜디오 피부 화보 및 클린 숏폼 소스의 상업적 사용권 라이선싱이 가능합니다.'
-      },
-      {
-        code: 'IP-BTY-02',
-        category: 'BEAUTY',
-        categoryLabel: '뷰티·코스메틱',
-        specialty: '색조 메이크업·화보 모델 크리에이터',
-        followers: '유튜브 64만 · 틱톡 42만',
-        audience: '1829 여성 88%',
-        archiveCount: '기제작 립·베이스 화보 110컷',
-        scopes: ['퍼포먼스 숏폼', '상세페이지', '매장 매대 POP'],
-        tierLabel: 'Mega Lv.2 (스탠다드)',
-        summary: '트렌디한 비주얼의 뷰티 크리에이터로, 보유 중인 고해상도 색조 화보 컷의 매체별·품목별 사용권 및 로열티 계약 협의가 가능합니다.'
-      },
-      {
-        code: 'IP-GAM-01',
-        category: 'GAME',
-        categoryLabel: '게임·엔터·IT',
-        specialty: '모바일 RPG·서브컬처 게임 스트리머',
-        followers: '유튜브 41만 · 치지직 15만',
-        audience: '1834 남성 79%',
-        archiveCount: '기제작 프로필·리액션 60컷',
-        scopes: ['런칭 퍼포먼스 광고', '게임 굿즈·패키지', '사전예약 배너'],
-        tierLabel: 'Mega Lv.1 (엔트리)',
-        summary: '게이밍 전문 크리에이터가 보유한 스튜디오 프로필 및 리액션 화보 소스를 신작 런칭 배너·굿즈에 활용할 수 있습니다.'
-      },
-      {
-        code: 'IP-LIF-01',
-        category: 'LIFESTYLE',
-        categoryLabel: '패션·라이프스타일',
-        specialty: '애슬레저·이너뷰티·웰니스 모델',
-        followers: '인스타 33만 · 유튜브 18만',
-        audience: '2539 여성 76%',
-        archiveCount: '기제작 룩북·웰니스 95컷',
-        scopes: ['자사몰 상세페이지', '메타·틱톡 광고', '패키지 인쇄'],
-        tierLabel: 'Rising Lv.4 (코어형)',
-        summary: '건강하고 세련된 분위기의 기존 룩북 화보 아카이브를 건기식, 애슬레저, 홈리빙 브랜드 상세페이지 및 패키지에 활용할 수 있습니다.'
-      },
-      {
-        code: 'IP-GAM-02',
-        category: 'GAME',
-        categoryLabel: '게임·엔터·IT',
-        specialty: 'IT·테크·게이밍 기어 리뷰 유튜버',
-        followers: '유튜브 52만',
-        audience: '2544 남성 81%',
-        archiveCount: '기제작 데스크·연출 70컷',
-        scopes: ['퍼포먼스 배너', '상세페이지', '오프라인 매장'],
-        tierLabel: 'Mega Lv.2 (스탠다드)',
-        summary: '단정하고 신뢰감 있는 이미지의 기존 촬영 스틸 컷을 게이밍 기어, 소형 가전, IT 서비스 배너 광고에 라이선싱할 수 있습니다.'
-      },
-      {
-        code: 'IP-CRP-01',
-        category: 'CORPORATE',
-        categoryLabel: '기업·금융·B2B',
-        specialty: '드라마·예능 출연 주연급 배우 IP',
-        followers: '대중 인지도 최상위 (소속사 보유 소스)',
-        audience: '3059 남녀 전 연령층',
-        archiveCount: '소속사 공식 화보 140컷',
-        scopes: ['기업 브랜드 캠페인', '옥외·지면 광고', '패키지·전속'],
-        tierLabel: 'Celeb Lv.3 (중견·주연급)',
-        summary: '소속사가 권리를 보유한 공식 스튜디오 화보 아카이브를 금융·핀테크, 프리미엄 건기식, 기업 캠페인에 정식 계약으로 활용할 수 있습니다.'
-      }
-    ];
+    const IP_STORAGE_KEY = 'licensekorea_blind_ip_v1';
+    // 임의 가짜 인플루언서 제거 -> 빈 배열로 시작
+    const DEFAULT_IP_ITEMS = [];
+
+    const CATEGORY_LABELS = {
+      BEAUTY: '뷰티·코스메틱',
+      GAME: '게임·엔터·IT',
+      LIFESTYLE: '패션·라이프스타일',
+      CORPORATE: '기업·금융·B2B'
+    };
 
     const tierCatalog = {
       RISING: [
@@ -787,74 +818,248 @@
       }
     };
 
+    function loadIpItems() {
+      try {
+        const saved = localStorage.getItem(IP_STORAGE_KEY);
+        if (saved === null) return [...DEFAULT_IP_ITEMS];
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [...DEFAULT_IP_ITEMS];
+      }
+    }
+
+    function saveIpItems(nextItems) {
+      blindIpData = nextItems;
+      localStorage.setItem(IP_STORAGE_KEY, JSON.stringify(blindIpData));
+      renderCatalog();
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    let blindIpData = loadIpItems();
     let currentCategory = 'ALL';
     let currentGroup = 'RISING';
+    let isEditorUnlocked = new URLSearchParams(window.location.search).get('edit') === '1';
+
+    function syncEditorToolbar() {
+      const toolbar = document.getElementById('ipAdminToolbar');
+      if (!toolbar) return;
+      toolbar.classList.toggle('hidden', !isEditorUnlocked);
+      toolbar.classList.toggle('flex', isEditorUnlocked);
+    }
+
+    window.unlockIpEditor = function () {
+      isEditorUnlocked = true;
+      syncEditorToolbar();
+      renderCatalog();
+      showToast('편집 모드가 활성화되었습니다.');
+    };
+
+    function lockIpEditor() {
+      isEditorUnlocked = false;
+      syncEditorToolbar();
+      renderCatalog();
+      showToast('편집 모드를 잠갔습니다.');
+    }
+
+    function openIpEditorModal(index = null) {
+      if (!isEditorUnlocked) return;
+      const isEdit = index !== null && blindIpData[index];
+      document.getElementById('ipEditorTitle').innerText = isEdit ? '인플루언서 IP 카드 수정' : '인플루언서 IP 카드 추가';
+      document.getElementById('ipEditIndex').value = isEdit ? String(index) : '';
+
+      const target = isEdit ? blindIpData[index] : {
+        code: '',
+        category: currentCategory !== 'ALL' ? currentCategory : 'BEAUTY',
+        specialty: '',
+        followers: '',
+        audience: '',
+        archiveCount: '',
+        scopes: [],
+        tierLabel: '',
+        summary: ''
+      };
+
+      document.getElementById('ipCodeInput').value = target.code || '';
+      document.getElementById('ipCategoryInput').value = target.category || 'BEAUTY';
+      document.getElementById('ipSpecialtyInput').value = target.specialty || '';
+      document.getElementById('ipFollowersInput').value = target.followers || '';
+      document.getElementById('ipAudienceInput').value = target.audience || '';
+      document.getElementById('ipTierInput').value = target.tierLabel || '';
+      document.getElementById('ipArchiveInput').value = target.archiveCount || '';
+      document.getElementById('ipScopesInput').value = Array.isArray(target.scopes) ? target.scopes.join(', ') : '';
+      document.getElementById('ipSummaryInput').value = target.summary || '';
+
+      openModal('ipEditorModal');
+    }
+
+    function saveIpItem(e) {
+      e.preventDefault();
+      if (!isEditorUnlocked) return;
+
+      const idxVal = document.getElementById('ipEditIndex').value;
+      const catKey = document.getElementById('ipCategoryInput').value;
+      const rawScopes = document.getElementById('ipScopesInput').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const payload = {
+        code: document.getElementById('ipCodeInput').value.trim(),
+        category: catKey,
+        categoryLabel: CATEGORY_LABELS[catKey] || catKey,
+        specialty: document.getElementById('ipSpecialtyInput').value.trim(),
+        followers: document.getElementById('ipFollowersInput').value.trim(),
+        audience: document.getElementById('ipAudienceInput').value.trim(),
+        archiveCount: document.getElementById('ipArchiveInput').value.trim(),
+        scopes: rawScopes,
+        tierLabel: document.getElementById('ipTierInput').value.trim(),
+        summary: document.getElementById('ipSummaryInput').value.trim()
+      };
+
+      const nextList = [...blindIpData];
+      if (idxVal !== '') {
+        const idx = parseInt(idxVal, 10);
+        if (nextList[idx]) nextList[idx] = payload;
+      } else {
+        nextList.push(payload);
+      }
+
+      saveIpItems(nextList);
+      closeModal('ipEditorModal');
+      showToast('IP 카드가 저장되었습니다.');
+    }
+
+    function deleteIpItem(index) {
+      if (!isEditorUnlocked) return;
+      const nextList = blindIpData.filter((_, i) => i !== index);
+      saveIpItems(nextList);
+      showToast('IP 카드가 삭제되었습니다.');
+    }
+
+    function clearAllIpItems() {
+      if (!isEditorUnlocked) return;
+      saveIpItems([]);
+      showToast('모든 IP 카드가 비워졌습니다.');
+    }
+
+    async function copyIpJson() {
+      const jsonText = JSON.stringify(blindIpData, null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonText);
+        showToast('현재 IP 목록 JSON이 클립보드에 복사되었습니다.');
+      } catch {
+        showToast('복사 권한을 확인해 주세요.');
+      }
+    }
 
     function renderCatalog() {
       const grid = document.getElementById('catalogGrid');
-      const filtered = blindIpData.filter(item => currentCategory === 'ALL' || item.category === currentCategory);
+      const filtered = blindIpData
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => currentCategory === 'ALL' || item.category === currentCategory);
 
-      grid.innerHTML = filtered.map(item => `
-        <div class="card-hover bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between">
-          <div>
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
-                  <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  <span class="text-[8px] font-bold tracking-widest text-slate-400 mt-0.5">LOCKED</span>
-                </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-700">${item.code}</span>
-                    <span class="text-[11px] font-semibold text-slate-500">${item.categoryLabel}</span>
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 px-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 text-center">
+            <p class="text-sm font-bold text-slate-700">현재 표시할 등록 IP 카드가 없습니다.</p>
+            <p class="mt-1 text-xs text-slate-500">권리자 등록을 통해 접수된 IP를 추가하거나 편집 모드(?edit=1)에서 새 카드를 등록해 주세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ item, idx }) => {
+        const safeCode = escapeHtml(item.code);
+        const safeCategory = escapeHtml(item.categoryLabel || CATEGORY_LABELS[item.category] || item.category);
+        const safeSpecialty = escapeHtml(item.specialty);
+        const safeFollowers = escapeHtml(item.followers);
+        const safeAudience = escapeHtml(item.audience);
+        const safeSummary = escapeHtml(item.summary);
+        const safeTier = escapeHtml(item.tierLabel);
+        const safeArchive = escapeHtml(item.archiveCount);
+        const safeScopes = Array.isArray(item.scopes) ? item.scopes : [];
+        const modalTargetText = escapeHtml(`${item.code || ''} (${item.specialty || ''}) 프로필 및 이용 조건 열람`);
+
+        return `
+          <div class="card-hover bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <span class="text-[8px] font-bold tracking-widest text-slate-400 mt-0.5">LOCKED</span>
                   </div>
-                  <h3 class="mt-1 text-base font-extrabold text-slate-900">${item.specialty}</h3>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] font-extrabold px-2 py-0.5 rounded bg-blue-50 text-blue-700">${safeCode}</span>
+                      <span class="text-[11px] font-semibold text-slate-500">${safeCategory}</span>
+                    </div>
+                    <h3 class="mt-1 text-base font-extrabold text-slate-900">${safeSpecialty}</h3>
+                  </div>
                 </div>
               </div>
+
+              <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span class="text-xs font-semibold text-slate-500">실명 · 포트폴리오 · 단가 비공개</span>
+                </div>
+                <span class="text-[11px] font-bold text-blue-600">권리자 승인 후 공개</span>
+              </div>
+
+              <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-medium">채널 규모</div>
+                  <div class="font-bold text-slate-800 mt-0.5">${safeFollowers}</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-100">
+                  <div class="text-[10px] text-slate-400 font-medium">핵심 타겟층</div>
+                  <div class="font-bold text-slate-800 mt-0.5">${safeAudience}</div>
+                </div>
+              </div>
+
+              <p class="mt-3.5 text-xs text-slate-600 leading-relaxed">
+                ${safeSummary}
+              </p>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                ${safeScopes.map(s => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(s)}</span>`).join('')}
+              </div>
             </div>
 
-            <div class="mt-4 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                <span class="text-xs font-semibold text-slate-500">실명 · 포트폴리오 · 단가 비공개</span>
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-3">
+                <span>${safeTier}</span>
+                <span class="font-semibold text-blue-600">${safeArchive}</span>
               </div>
-              <span class="text-[11px] font-bold text-blue-600">권리자 승인 후 공개</span>
-            </div>
-
-            <div class="mt-4 grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-100">
-                <div class="text-[10px] text-slate-400 font-medium">채널 규모</div>
-                <div class="font-bold text-slate-800 mt-0.5">${item.followers}</div>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-50/80 border border-slate-100">
-                <div class="text-[10px] text-slate-400 font-medium">핵심 타겟층</div>
-                <div class="font-bold text-slate-800 mt-0.5">${item.audience}</div>
-              </div>
-            </div>
-
-            <p class="mt-3.5 text-xs text-slate-600 leading-relaxed">
-              ${item.summary}
-            </p>
-
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              ${item.scopes.map(s => `<span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${s}</span>`).join('')}
+              <button onclick="openUnlockModal('${modalTargetText}')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>
+                <span>기업 인증 후 프로필·포트폴리오 열람</span>
+              </button>
+              ${isEditorUnlocked ? `
+                <div class="mt-2.5 flex items-center gap-2">
+                  <button type="button" onclick="openIpEditorModal(${idx})" class="flex-1 py-1.5 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+                    수정
+                  </button>
+                  <button type="button" onclick="deleteIpItem(${idx})" class="flex-1 py-1.5 px-3 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                    삭제
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
-
-          <div class="mt-6 pt-4 border-t border-slate-100">
-            <div class="flex items-center justify-between text-[11px] text-slate-500 mb-3">
-              <span>${item.tierLabel}</span>
-              <span class="font-semibold text-blue-600">${item.archiveCount}</span>
-            </div>
-            <button onclick="openUnlockModal('${item.code} (${item.specialty}) 프로필 및 이용 조건 열람')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>
-              <span>기업 인증 후 프로필·포트폴리오 열람</span>
-            </button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function setCategory(cat) {
@@ -1014,13 +1219,14 @@
       }, 4500);
     }
 
-    ['inquiryModal', 'creatorModal', 'policyModal'].forEach(id => {
+    ['inquiryModal', 'creatorModal', 'policyModal', 'ipEditorModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', function(e) {
         if (e.target === this) closeModal(id);
       });
     });
 
     // Initialize
+    syncEditorToolbar();
     renderCatalog();
     populateSubTiers();
     calculateQuote();
