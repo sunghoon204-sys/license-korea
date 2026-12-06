@@ -57,6 +57,11 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="licenseAuthNav"
+  onclick="openLicenseAuth()"
+  class="px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 rounded-lg">
+  로그인 / 회원가입
+</button>
         <button onclick="openModal('creatorModal')" class="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition whitespace-nowrap">
           권리자 등록
         </button>
@@ -755,6 +760,42 @@
     </div>
   </div>
 
+<div id="licenseAuthModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/60 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+    <div class="flex justify-between items-center">
+      <h2 id="licenseAuthHeading" class="text-xl font-bold">로그인</h2>
+      <button onclick="closeLicenseAuth()">✕</button>
+    </div>
+
+    <div id="licenseSignupExtra" class="hidden mt-4 space-y-3">
+      <input id="licenseAuthName" class="w-full border rounded-xl p-3" placeholder="이름 또는 담당자명">
+      <select id="licenseAuthType" class="w-full border rounded-xl p-3">
+        <option value="creator">창작자 / 권리자</option>
+        <option value="company">기업 / 광고주</option>
+      </select>
+    </div>
+
+    <div class="mt-4 space-y-3">
+      <input id="licenseAuthEmail" type="email" class="w-full border rounded-xl p-3" placeholder="이메일">
+      <input id="licenseAuthPassword" type="password" minlength="8" class="w-full border rounded-xl p-3" placeholder="비밀번호 8자 이상">
+    </div>
+
+    <p id="licenseAuthFeedback" class="hidden mt-3 rounded-lg p-3 text-sm" role="status"></p>
+
+    <button id="licenseAuthAction" onclick="submitLicenseAuth()" class="mt-4 w-full rounded-xl bg-blue-600 p-3 font-bold text-white">
+      로그인
+    </button>
+
+    <button id="licenseAuthSwitch" onclick="switchLicenseAuthMode()" class="mt-3 w-full p-2 text-sm text-blue-700">
+      계정이 없으신가요? 회원가입
+    </button>
+
+    <button id="licenseAuthSignout" onclick="licenseSignOut()" class="hidden mt-2 w-full p-2 text-sm text-red-600">
+      로그아웃
+    </button>
+  </div>
+</div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-3">
     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
@@ -1231,5 +1272,145 @@
     populateSubTiers();
     calculateQuote();
   </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const LICENSE_SUPABASE_URL = 'https://zlzffehbwroqkpoajwhq.supabase.co';
+const LICENSE_SUPABASE_KEY = 'sb_publishable_yVoiWiyhPgoORm6tHWY3Ng_MSb9bRSk';
+
+const licenseClient = window.supabase.createClient(
+  LICENSE_SUPABASE_URL,
+  LICENSE_SUPABASE_KEY
+);
+
+let licenseAuthMode = 'login';
+
+function openLicenseAuth() {
+  const modal = document.getElementById('licenseAuthModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  licenseAuthMode = 'login';
+  renderLicenseAuthMode();
+}
+
+function closeLicenseAuth() {
+  const modal = document.getElementById('licenseAuthModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function switchLicenseAuthMode() {
+  licenseAuthMode = licenseAuthMode === 'login' ? 'signup' : 'login';
+  renderLicenseAuthMode();
+}
+
+function renderLicenseAuthMode() {
+  const signup = licenseAuthMode === 'signup';
+  document.getElementById('licenseAuthHeading').textContent = signup ? '회원가입' : '로그인';
+  document.getElementById('licenseSignupExtra').classList.toggle('hidden', !signup);
+  document.getElementById('licenseAuthAction').textContent = signup ? '회원가입' : '로그인';
+  document.getElementById('licenseAuthSwitch').textContent =
+    signup ? '이미 계정이 있으신가요? 로그인' : '계정이 없으신가요? 회원가입';
+}
+
+function authMessage(message, success = false) {
+  const el = document.getElementById('licenseAuthFeedback');
+  el.textContent = message;
+  el.className = 'mt-3 rounded-lg p-3 text-sm ' +
+    (success ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700');
+}
+
+async function submitLicenseAuth() {
+  const email = document.getElementById('licenseAuthEmail').value.trim();
+  const password = document.getElementById('licenseAuthPassword').value;
+  const button = document.getElementById('licenseAuthAction');
+
+  if (!email || password.length < 8) {
+    authMessage('이메일과 8자 이상의 비밀번호를 입력해 주세요.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = '처리 중...';
+
+  try {
+    if (licenseAuthMode === 'signup') {
+      const name = document.getElementById('licenseAuthName').value.trim();
+      const type = document.getElementById('licenseAuthType').value;
+
+      const { data, error } = await licenseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            display_name: name,
+            account_type: type
+          },
+          emailRedirectTo: window.location.origin
+        }
+      });
+
+      if (error) throw error;
+
+      authMessage(
+        data.session
+          ? '회원가입이 완료되었습니다.'
+          : '가입 완료! 이메일 인증 링크를 확인해 주세요.',
+        true
+      );
+    } else {
+      const { error } = await licenseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      authMessage('로그인되었습니다.', true);
+      setTimeout(closeLicenseAuth, 700);
+    }
+  } catch (error) {
+    authMessage(error.message || '인증 중 오류가 발생했습니다.');
+  } finally {
+    button.disabled = false;
+    button.textContent = licenseAuthMode === 'signup' ? '회원가입' : '로그인';
+  }
+}
+
+async function renderLicenseAuthState(session) {
+  const button = document.getElementById('licenseAuthNav');
+  if (!button) return;
+
+  if (session && session.user) {
+    button.textContent =
+      (session.user.user_metadata?.display_name || session.user.email) + ' · 로그아웃';
+    button.onclick = licenseSignOut;
+    document.getElementById('licenseAuthSignout').classList.remove('hidden');
+  } else {
+    button.textContent = '로그인 / 회원가입';
+    button.onclick = openLicenseAuth;
+    document.getElementById('licenseAuthSignout').classList.add('hidden');
+  }
+}
+
+async function licenseSignOut() {
+  const { error } = await licenseClient.auth.signOut();
+  if (error) {
+    authMessage(error.message);
+  } else {
+    authMessage('로그아웃되었습니다.', true);
+    closeLicenseAuth();
+  }
+}
+
+licenseClient.auth.onAuthStateChange((_event, session) => {
+  renderLicenseAuthState(session);
+});
+
+licenseClient.auth.getSession().then(({ data }) => {
+  renderLicenseAuthState(data.session);
+});
+</script>
+
 </body>
 </html>
