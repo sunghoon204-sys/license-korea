@@ -1552,6 +1552,180 @@ licenseClient.auth.getSession().then(({ data }) => {
   renderLicenseAuthState(data.session);
 });
 </script>
+<!-- 라이센스코리아 관리자 화면 -->
+<style>
+  #lkAdminPanel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    overflow-y: auto;
+    background: #f3f4f6;
+    padding: 30px 16px;
+    font-family: Arial, sans-serif;
+  }
+  #lkAdminPanel .admin-inner {
+    max-width: 1000px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+  }
+  #lkAdminPanel h2 { font-size: 25px; margin-bottom: 20px; }
+  #lkAdminPanel button {
+    border: 0; border-radius: 8px; padding: 9px 14px;
+    cursor: pointer; margin: 3px;
+  }
+  .lk-approve { background: #16a34a; color: white; }
+  .lk-reject { background: #dc2626; color: white; }
+  .lk-refresh { background: #2563eb; color: white; }
+  .lk-close { background: #374151; color: white; }
+  #lkAdminMessage { margin: 12px 0; color: #374151; }
+  .lk-user {
+    border: 1px solid #e5e7eb; border-radius: 10px;
+    padding: 15px; margin: 10px 0;
+  }
+  .lk-status { font-weight: bold; margin: 8px 0; }
+</style>
 
+<div id="lkAdminPanel">
+  <div class="admin-inner">
+    <h2>라이센스코리아 관리자</h2>
+    <p>창작자 가입 승인 관리</p>
+
+    <button class="lk-refresh" onclick="lkLoadCreators()">목록 새로고침</button>
+    <button class="lk-close" onclick="document.getElementById('lkAdminPanel').style.display='none'">닫기</button>
+
+    <div id="lkAdminMessage">관리자 권한을 확인하고 있습니다.</div>
+    <div id="lkCreatorList"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const panel = document.getElementById('lkAdminPanel');
+  const message = document.getElementById('lkAdminMessage');
+  const list = document.getElementById('lkCreatorList');
+
+  function showMessage(text) {
+    message.textContent = text;
+  }
+
+  async function checkAdmin() {
+    const { data: sessionData, error: sessionError } =
+      await licenseClient.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      panel.style.display = 'none';
+      return false;
+    }
+
+    const user = sessionData.session.user;
+
+    const { data: profile, error } = await licenseClient
+      .from('user_profiles')
+      .select('account_type, approval_status')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (error || !profile ||
+        profile.account_type !== 'admin' ||
+        profile.approval_status !== 'approved') {
+      panel.style.display = 'none';
+      return false;
+    }
+
+    panel.style.display = 'block';
+    return true;
+  }
+
+  window.lkLoadCreators = async function () {
+    if (!(await checkAdmin())) return;
+
+    showMessage('창작자 목록을 불러오는 중입니다.');
+    list.replaceChildren();
+
+    const { data, error } = await licenseClient
+      .from('user_profiles')
+      .select('id, account_type, approval_status, created_at')
+      .eq('account_type', 'creator')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      showMessage('목록 조회 실패: ' + error.message +
+        ' / Supabase 관리자 조회 정책을 확인해 주세요.');
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      showMessage('등록된 창작자가 없습니다.');
+      return;
+    }
+
+    showMessage('창작자 ' + data.length + '명');
+
+    data.forEach(function (creator) {
+      const card = document.createElement('div');
+      card.className = 'lk-user';
+
+      const idText = document.createElement('div');
+      idText.textContent = '회원 ID: ' + creator.id;
+
+      const status = document.createElement('div');
+      status.className = 'lk-status';
+      status.textContent = '승인 상태: ' + creator.approval_status;
+
+      const approve = document.createElement('button');
+      approve.className = 'lk-approve';
+      approve.textContent = '승인';
+      approve.onclick = function () {
+        lkSetCreatorStatus(creator.id, 'approved');
+      };
+
+      const reject = document.createElement('button');
+      reject.className = 'lk-reject';
+      reject.textContent = '거절';
+      reject.onclick = function () {
+        lkSetCreatorStatus(creator.id, 'rejected');
+      };
+
+      card.append(idText, status, approve, reject);
+      list.appendChild(card);
+    });
+  };
+
+  window.lkSetCreatorStatus = async function (creatorId, newStatus) {
+    if (!(await checkAdmin())) return;
+
+    const action = newStatus === 'approved' ? '승인' : '거절';
+    if (!confirm('이 창작자를 ' + action + ' 처리할까요?')) return;
+
+    const { error } = await licenseClient
+      .from('user_profiles')
+      .update({ approval_status: newStatus })
+      .eq('id', creatorId)
+      .eq('account_type', 'creator');
+
+    if (error) {
+      showMessage('처리 실패: ' + error.message);
+      return;
+    }
+
+    showMessage(action + ' 처리 요청이 완료되었습니다.');
+    await lkLoadCreators();
+  };
+
+  async function initializeAdmin() {
+    const isAdmin = await checkAdmin();
+    if (isAdmin) await lkLoadCreators();
+  }
+
+  licenseClient.auth.onAuthStateChange(function () {
+    setTimeout(initializeAdmin, 0);
+  });
+
+  initializeAdmin();
+})();
+</script>
 </body>
 </html>
