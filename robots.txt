@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://licensekorea.ai.kr/sitemap.xml
