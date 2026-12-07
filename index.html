@@ -1727,5 +1727,456 @@ licenseClient.auth.getSession().then(({ data }) => {
   initializeAdmin();
 })();
 </script>
+  
+<!-- 창작자 업로드 및 콘텐츠 심사 화면 -->
+<style>
+  #lkCreatorPanel, #lkAssetAdminPanel {
+    display:none; position:fixed; inset:0; z-index:100001;
+    overflow:auto; background:#f3f4f6; padding:24px 14px;
+  }
+  .lk-work-inner {
+    max-width:900px; margin:20px auto; padding:24px;
+    background:white; border-radius:16px;
+  }
+  .lk-work-inner input:not([type=checkbox]),
+  .lk-work-inner textarea,
+  .lk-work-inner select {
+    width:100%; padding:11px; border:1px solid #ddd;
+    border-radius:8px; margin:6px 0 14px;
+  }
+  .lk-work-btn {
+    padding:10px 15px; border-radius:8px;
+    color:white; background:#2563eb; margin:4px; cursor:pointer;
+  }
+  .lk-work-card {
+    border:1px solid #ddd; border-radius:10px;
+    padding:14px; margin:12px 0;
+  }
+  .lk-work-card img, .lk-work-card video {
+    max-width:100%; max-height:260px; display:block;
+    margin:10px 0; border-radius:8px;
+  }
+</style>
+
+<div id="lkCreatorPanel">
+  <div class="lk-work-inner">
+    <h2>창작자 콘텐츠 등록</h2>
+    <p>승인된 창작자만 콘텐츠를 등록할 수 있습니다.</p>
+    <button class="lk-work-btn" onclick="lkCreatorUpload()">파일 등록하기</button>
+    <button class="lk-work-btn" onclick="lkLoadMyAssets()">내 콘텐츠 새로고침</button>
+    <button class="lk-work-btn" onclick="lkCloseWorkPanels()">닫기</button>
+
+    <form id="lkUploadForm">
+      <label>콘텐츠 제목 *</label>
+      <input id="lkAssetTitle" required maxlength="150"
+        placeholder="콘텐츠 제목">
+
+      <label>콘텐츠 설명</label>
+      <textarea id="lkAssetDescription" rows="3"
+        placeholder="콘텐츠의 내용과 이용 가능 범위"></textarea>
+
+      <label>사진 또는 영상 파일 *</label>
+      <input id="lkAssetFile" type="file"
+        accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime"
+        required>
+
+      <label>권리 증빙자료 (선택)</label>
+      <input id="lkProofFile" type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf">
+
+      <label>
+        <input id="lkAiConsent" type="checkbox">
+        AI를 이용한 2차 가공 및 편집에 동의합니다.
+      </label>
+      <p>동의하지 않으면 AI 2차 가공 허용 콘텐츠로 등록되지 않습니다.</p>
+
+      <button class="lk-work-btn" type="submit">업로드 및 심사 신청</button>
+    </form>
+
+    <p id="lkUploadMessage"></p>
+    <h3>내가 등록한 콘텐츠</h3>
+    <div id="lkMyAssetList"></div>
+  </div>
+</div>
+
+<div id="lkAssetAdminPanel">
+  <div class="lk-work-inner">
+    <h2>콘텐츠 심사 관리</h2>
+    <button class="lk-work-btn" onclick="lkLoadAllAssets()">목록 새로고침</button>
+    <button class="lk-work-btn" onclick="lkCloseWorkPanels()">닫기</button>
+    <p id="lkAssetAdminMessage"></p>
+    <div id="lkAllAssetList"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+
+  let currentUser = null;
+
+  async function getProfile() {
+    const { data: sessionData } = await licenseClient.auth.getSession();
+    if (!sessionData.session) return null;
+
+    currentUser = sessionData.session.user;
+
+    const { data, error } = await licenseClient
+      .from('user_profiles')
+      .select('account_type, approval_status')
+      .eq('id', currentUser.id)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data;
+  }
+
+  function safeText(value) {
+    return String(value || '').replace(/[&<>"']/g, c => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;',
+      '"':'&quot;', "'":'&#39;'
+    })[c]);
+  }
+
+  window.lkCloseWorkPanels = function () {
+    $('lkCreatorPanel').style.display = 'none';
+    $('lkAssetAdminPanel').style.display = 'none';
+  };
+
+  window.lkCreatorUpload = async function () {
+    const profile = await getProfile();
+
+    if (!profile || profile.account_type !== 'creator' ||
+        profile.approval_status !== 'approved') {
+      alert('승인된 창작자 계정으로 로그인해 주세요.');
+      return;
+    }
+
+    $('lkCreatorPanel').style.display = 'block';
+    await lkLoadMyAssets();
+  };
+
+  $('lkUploadForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const profile = await getProfile();
+    if (!profile || profile.account_type !== 'creator' ||
+        profile.approval_status !== 'approved') {
+      alert('승인된 창작자만 업로드할 수 있습니다.');
+      return;
+    }
+
+    const file = $('lkAssetFile').files[0];
+    const proof = $('lkProofFile').files[0];
+    const title = $('lkAssetTitle').value.trim();
+
+    if (!file || !title) {
+      alert('제목과 콘텐츠 파일을 입력해 주세요.');
+      return;
+    }
+
+    const allowed = [
+      'image/jpeg', 'image/png', 'image/webp',
+      'video/mp4', 'video/quicktime'
+    ];
+
+    if (!allowed.includes(file.type)) {
+      alert('지원하지 않는 파일 형식입니다.');
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      alert('파일은 50MB 이하로 등록해 주세요.');
+      return;
+    }
+
+    if (proof && ![
+      'image/jpeg', 'image/png', 'image/webp',
+      'application/pdf'
+    ].includes(proof.type)) {
+      alert('권리 증빙자료는 JPG, PNG, WEBP 또는 PDF만 가능합니다.');
+      return;
+    }
+
+    if (proof && proof.size > 10 * 1024 * 1024) {
+      alert('증빙자료는 10MB 이하로 등록해 주세요.');
+      return;
+    }
+
+    const message = $('lkUploadMessage');
+    message.textContent = '파일 업로드 중입니다...';
+
+    const uid = currentUser.id;
+    const assetId = crypto.randomUUID();
+    const extension = file.name.split('.').pop().toLowerCase();
+    const filePath = uid + '/' + assetId + '.' + extension;
+
+    const { error: uploadError } = await licenseClient.storage
+      .from('creator-uploads')
+      .upload(filePath, file, { upsert: false });
+
+    if (uploadError) {
+      message.textContent = '파일 업로드 실패: ' + uploadError.message;
+      return;
+    }
+
+    let proofPath = null;
+
+    if (proof) {
+      const proofExt = proof.name.split('.').pop().toLowerCase();
+      proofPath = uid + '/proofs/' + assetId + '.' + proofExt;
+
+      const { error: proofError } = await licenseClient.storage
+        .from('creator-uploads')
+        .upload(proofPath, proof, { upsert: false });
+
+      if (proofError) {
+        await licenseClient.storage.from('creator-uploads').remove([filePath]);
+        message.textContent = '증빙자료 업로드 실패: ' + proofError.message;
+        return;
+      }
+    }
+
+    const { error: insertError } = await licenseClient
+      .from('creator_assets')
+      .insert({
+        creator_id: uid,
+        title: title,
+        description: $('lkAssetDescription').value.trim(),
+        media_type: file.type.startsWith('video/') ? 'video' : 'image',
+        file_path: filePath,
+        rights_proof_path: proofPath,
+        original_filename: file.name,
+        allow_ai_derivative: $('lkAiConsent').checked,
+        review_status: 'pending'
+      });
+
+    if (insertError) {
+      const paths = [filePath];
+      if (proofPath) paths.push(proofPath);
+      await licenseClient.storage.from('creator-uploads').remove(paths);
+      message.textContent = '등록 실패: ' + insertError.message;
+      return;
+    }
+
+    message.textContent = '업로드 완료! 관리자 심사를 기다려 주세요.';
+    $('lkUploadForm').reset();
+    await lkLoadMyAssets();
+  });
+
+  window.lkLoadMyAssets = async function () {
+    const profile = await getProfile();
+    if (!profile || profile.account_type !== 'creator') return;
+
+    const { data, error } = await licenseClient
+      .from('creator_assets')
+      .select('id,title,media_type,review_status,created_at,review_note,allow_ai_derivative')
+      .eq('creator_id', currentUser.id)
+      .order('created_at', { ascending: false });
+
+    const list = $('lkMyAssetList');
+    list.replaceChildren();
+
+    if (error) {
+      list.textContent = '조회 실패: ' + error.message;
+      return;
+    }
+
+    if (!data || !data.length) {
+      list.textContent = '등록된 콘텐츠가 없습니다.';
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'lk-work-card';
+      card.innerHTML =
+        '<b>' + safeText(item.title) + '</b>' +
+        '<p>유형: ' + safeText(item.media_type) + '</p>' +
+        '<p>심사 상태: ' + safeText(item.review_status) + '</p>' +
+        '<p>AI 2차 가공 동의: ' +
+        (item.allow_ai_derivative ? '동의' : '미동의') + '</p>' +
+        '<p>관리자 메모: ' + safeText(item.review_note || '없음') + '</p>';
+      list.appendChild(card);
+    });
+  };
+
+  window.lkOpenAssetAdmin = async function () {
+    const profile = await getProfile();
+    if (!profile || profile.account_type !== 'admin' ||
+        profile.approval_status !== 'approved') {
+      alert('관리자만 접근할 수 있습니다.');
+      return;
+    }
+
+    $('lkAssetAdminPanel').style.display = 'block';
+    await lkLoadAllAssets();
+  };
+
+  window.lkLoadAllAssets = async function () {
+    const profile = await getProfile();
+    if (!profile || profile.account_type !== 'admin' ||
+        profile.approval_status !== 'approved') return;
+
+    const list = $('lkAllAssetList');
+    const message = $('lkAssetAdminMessage');
+    list.replaceChildren();
+    message.textContent = '콘텐츠 목록을 불러오는 중입니다.';
+
+    const { data, error } = await licenseClient
+      .from('creator_assets')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      message.textContent = '조회 실패: ' + error.message;
+      return;
+    }
+
+    message.textContent = '전체 콘텐츠 ' + data.length + '건';
+
+    for (const item of data) {
+      const card = document.createElement('div');
+      card.className = 'lk-work-card';
+
+      const heading = document.createElement('h3');
+      heading.textContent = item.title;
+      card.appendChild(heading);
+
+      const info = document.createElement('p');
+      info.textContent =
+        '유형: ' + item.media_type +
+        ' / 심사: ' + item.review_status +
+        ' / AI 가공 동의: ' + (item.allow_ai_derivative ? '예' : '아니오');
+      card.appendChild(info);
+
+      if (item.file_path) {
+        const { data: signed, error: signError } = await licenseClient.storage
+          .from('creator-uploads')
+          .createSignedUrl(item.file_path, 300);
+
+        if (!signError && signed) {
+          const url = signed.signedUrl;
+          const media = item.media_type === 'video'
+            ? document.createElement('video')
+            : document.createElement('img');
+
+          media.src = url;
+          if (item.media_type === 'video') {
+            media.controls = true;
+          } else {
+            media.alt = item.title;
+          }
+          card.appendChild(media);
+        } else {
+          const warning = document.createElement('p');
+          warning.textContent = '파일 미리보기 실패: ' + signError.message;
+          card.appendChild(warning);
+        }
+      }
+
+      if (item.rights_proof_path) {
+        const proofButton = document.createElement('button');
+        proofButton.className = 'lk-work-btn';
+        proofButton.textContent = '권리 증빙자료 열기';
+        proofButton.onclick = async function () {
+          const { data: signed } = await licenseClient.storage
+            .from('creator-uploads')
+            .createSignedUrl(item.rights_proof_path, 300);
+          if (signed) window.open(signed.signedUrl, '_blank', 'noopener');
+        };
+        card.appendChild(proofButton);
+      }
+
+      const note = document.createElement('textarea');
+      note.placeholder = '심사 메모';
+      note.value = item.review_note || '';
+      card.appendChild(note);
+
+      const approve = document.createElement('button');
+      approve.className = 'lk-work-btn';
+      approve.textContent = '콘텐츠 승인';
+      approve.onclick = () => lkReviewAsset(item.id, 'approved', note.value);
+
+      const reject = document.createElement('button');
+      reject.className = 'lk-work-btn';
+      reject.style.background = '#dc2626';
+      reject.textContent = '콘텐츠 거절';
+      reject.onclick = () => lkReviewAsset(item.id, 'rejected', note.value);
+
+      card.append(approve, reject);
+      list.appendChild(card);
+    }
+  };
+
+  window.lkReviewAsset = async function (id, status, note) {
+    const profile = await getProfile();
+    if (!profile || profile.account_type !== 'admin' ||
+        profile.approval_status !== 'approved') return;
+
+    if (!confirm(status === 'approved'
+      ? '이 콘텐츠를 승인할까요?'
+      : '이 콘텐츠를 거절할까요?')) return;
+
+    const { error } = await licenseClient
+      .from('creator_assets')
+      .update({ review_status: status, review_note: note })
+      .eq('id', id);
+
+    if (error) {
+      alert('심사 처리 실패: ' + error.message);
+      return;
+    }
+
+    alert('콘텐츠 심사가 완료되었습니다.');
+    await lkLoadAllAssets();
+  };
+
+  // 로그인한 사용자 유형에 따라 전용 화면을 연결
+  async function addWorkButtons() {
+    const profile = await getProfile();
+    if (!profile) return;
+
+    if (profile.account_type === 'creator' &&
+        profile.approval_status === 'approved') {
+      if (!$('lkCreatorOpenButton')) {
+        const button = document.createElement('button');
+        button.id = 'lkCreatorOpenButton';
+        button.className = 'lk-work-btn';
+        button.textContent = '내 콘텐츠 업로드';
+        button.style.position = 'fixed';
+        button.style.right = '18px';
+        button.style.bottom = '18px';
+        button.style.zIndex = '99998';
+        button.onclick = lkCreatorUpload;
+        document.body.appendChild(button);
+      }
+    }
+
+    if (profile.account_type === 'admin' &&
+        profile.approval_status === 'approved') {
+      if (!$('lkAssetAdminOpenButton')) {
+        const button = document.createElement('button');
+        button.id = 'lkAssetAdminOpenButton';
+        button.className = 'lk-work-btn';
+        button.textContent = '콘텐츠 심사';
+        button.style.position = 'fixed';
+        button.style.right = '18px';
+        button.style.bottom = '18px';
+        button.style.zIndex = '99998';
+        button.onclick = lkOpenAssetAdmin;
+        document.body.appendChild(button);
+      }
+    }
+  }
+
+  licenseClient.auth.onAuthStateChange(function () {
+    setTimeout(addWorkButtons, 0);
+  });
+
+  addWorkButtons();
+})();
+</script>
+
 </body>
 </html>
